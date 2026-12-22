@@ -26,6 +26,7 @@
         <a href="#servis">Servis</a>
         <a href="#penghantaran" aria-label="Penghantaran"><span class="nav-label-full">Penghantaran</span><span class="nav-label-compact" aria-hidden="true">Hantaran</span></a>
         <a href="#hasil" aria-label="Hasil jahitan"><span class="nav-label-full">Hasil jahitan</span><span class="nav-label-compact" aria-hidden="true">Hasil</span></a>
+        <a href="#studio">Studio</a>
         <a class="nav-cta" href="#tempahan">Tempah <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
@@ -207,6 +208,60 @@
       </div>
     </section>
 
+    <section class="section studio-section" id="studio">
+      <div class="container studio-layout">
+        <div class="studio-copy">
+          <p class="eyebrow">STUDIO &amp; KALKULATOR KAIN</p>
+          <h2>Rancang tempahan,<br><em>dengan lebih yakin.</em></h2>
+          <p>Pilih gaya, saiz dan kemasan untuk anggaran awal kain serta upah jahitan.</p>
+          <p class="studio-note">Anggaran kain boleh berubah mengikut potongan dan ukuran sebenar. Harga akhir disahkan oleh tukang jahit sebelum kerja bermula.</p>
+        </div>
+        <div class="studio-card">
+          <div class="studio-fields">
+            <div class="form-field">
+              <label for="studio-style">Gaya pakaian</label>
+              <select id="studio-style">
+                <option value="moden">Baju Kurung Moden</option>
+                <option value="kebaya">Kebaya Kota Bharu</option>
+                <option value="pahang">Baju Kurung Pahang / Kedah</option>
+                <option value="alteration">Alteration / Potong Labuh</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="studio-size">Julat saiz</label>
+              <select id="studio-size">
+                <option value="xs-s">XS–S</option>
+                <option value="m-l" selected>M–L</option>
+                <option value="xl-2xl">XL–2XL</option>
+                <option value="3xl">3XL+ — Every Size Special</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="studio-width">Lebar kain</label>
+              <select id="studio-width">
+                <option value="45">Bidang 45"</option>
+                <option value="60" selected>Bidang 60"</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="studio-finish">Lace / lining</label>
+              <select id="studio-finish">
+                <option value="none">Tanpa lace / lining</option>
+                <option value="lace">Dengan lace</option>
+                <option value="lining">Dengan lining</option>
+                <option value="both">Lace &amp; lining</option>
+              </select>
+            </div>
+          </div>
+          <div class="studio-estimate" aria-live="polite">
+            <div><span>Anggaran kain</span><strong id="studio-meters">4.0 meter</strong></div>
+            <div><span>Anggaran upah bermula</span><strong id="studio-price">RM80–RM180+</strong></div>
+          </div>
+          <button class="button button-primary studio-book-button" id="studio-book" type="button">Guna Kiraan Ini untuk Tempah <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+    </section>
+
     <section class="section order-section" id="tempahan">
       <span class="section-anchor" id="tempah" aria-hidden="true"></span>
       <div class="container order-layout">
@@ -243,7 +298,9 @@
               <label for="jenis">Jenis jahitan <span aria-hidden="true">*</span></label>
               <select id="jenis" name="jenis" required>
                 <option value="" selected disabled>Pilih jenis jahitan</option>
-                <option>Baju Kurung / Kebaya / Blaus</option>
+                <option>Baju Kurung Moden</option>
+                <option>Kebaya Kota Bharu</option>
+                <option>Baju Kurung Pahang / Kedah</option>
                 <option>Alteration / Ubah Suai</option>
                 <option>Tempahan Custom</option>
                 <option>Lain-lain</option>
@@ -267,20 +324,98 @@
         </form>
       </div>
     </section>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="footer-brand" href="#utama" aria-label="HNH Tailor, ke laman utama">
+          <img class="footer-logo" src="logo-dark.jpg" alt="" width="46" height="46" decoding="async">
+          <span class="footer-brand-copy">
+            <span class="footer-brand-name">HNH TAILOR</span>
+            <span class="footer-tagline">Jahitan teliti, untuk setiap cerita.</span>
+          </span>
+        </a>
+        <div class="footer-meta">
+          <button class="atelier-lock-button" id="atelier-open" type="button" aria-haspopup="dialog">Ruang Tailor <span aria-hidden="true">⌑</span></button>
+          <span class="footer-copyright">© 2026 HNH Tailor</span>
+        </div>
+      </div>
+    </footer>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <a class="footer-brand" href="#utama" aria-label="HNH Tailor, ke laman utama">
-        <img class="footer-logo" src="logo-dark.jpg" alt="" width="46" height="46" decoding="async">
-        <span class="footer-brand-copy">
-          <span class="footer-brand-name">HNH TAILOR</span>
-          <span class="footer-tagline">Jahitan teliti, untuk setiap cerita.</span>
-        </span>
-      </a>
-      <span class="footer-copyright">© 2026 HNH Tailor</span>
+  <dialog class="atelier-dialog" id="atelier-dialog" aria-labelledby="atelier-title">
+    <div class="atelier-dialog-header">
+      <div>
+        <p class="eyebrow">RUANG PENGURUSAN</p>
+        <h2 id="atelier-title">Atelier Workspace</h2>
+      </div>
+      <button class="atelier-close" type="button" data-atelier-close aria-label="Tutup ruang tailor">×</button>
     </div>
-  </footer>
+    <form class="atelier-pin-form" id="atelier-pin-form">
+      <p>Masukkan PIN 4 digit untuk membuka ruang tailor.</p>
+      <div class="atelier-pin-row">
+        <input id="atelier-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" aria-label="PIN 4 digit" required>
+        <button class="button button-primary" type="submit">Buka</button>
+      </div>
+      <p class="atelier-message" id="atelier-pin-message" role="status" aria-live="polite"></p>
+    </form>
+    <div class="atelier-workspace" id="atelier-workspace" hidden>
+      <div class="atelier-tabs" role="tablist" aria-label="Bahagian ruang tailor">
+        <button class="atelier-tab is-active" id="tab-measurements" type="button" role="tab" aria-selected="true" aria-controls="panel-measurements" data-workspace-tab="measurements">Buku Ukuran</button>
+        <button class="atelier-tab" id="tab-orders" type="button" role="tab" aria-selected="false" aria-controls="panel-orders" data-workspace-tab="orders">Tempahan &amp; Baki</button>
+      </div>
+      <section class="atelier-panel" id="panel-measurements" role="tabpanel" aria-labelledby="tab-measurements" data-workspace-panel="measurements">
+        <h3>Buku Ukuran Pelanggan</h3>
+        <form class="atelier-form" id="measurement-form">
+          <div class="atelier-form-grid">
+            <label>Nama<input name="name" autocomplete="name" required></label>
+            <label>Telefon<input name="phone" type="tel" autocomplete="tel" required></label>
+            <label>Bahu (inci)<input name="bahu"></label>
+            <label>Dada (inci)<input name="dada"></label>
+            <label>Pinggang (inci)<input name="pinggang"></label>
+            <label>Punggung (inci)<input name="punggung"></label>
+            <label>Labuh Tangan (inci)<input name="labuhTangan"></label>
+            <label>Labuh Baju (inci)<input name="labuhBaju"></label>
+            <label>Labuh Kain (inci)<input name="labuhKain"></label>
+            <label class="atelier-wide">Nota<textarea name="nota" rows="2"></textarea></label>
+          </div>
+          <button class="button button-primary" type="submit">Simpan ukuran</button>
+        </form>
+        <label class="atelier-search">Cari pelanggan<input id="measurement-search" type="search" placeholder="Nama atau nombor telefon"></label>
+        <div class="atelier-record-list" id="measurement-list" aria-live="polite"></div>
+      </section>
+      <section class="atelier-panel" id="panel-orders" role="tabpanel" aria-labelledby="tab-orders" data-workspace-panel="orders" hidden>
+        <h3>Tracker Tempahan &amp; Baki</h3>
+        <form class="atelier-form" id="order-tracker-form">
+          <div class="atelier-form-grid">
+            <label>Nama pelanggan<input name="name" required></label>
+            <label>Telefon<input name="phone" type="tel" required></label>
+            <label>Tempahan<input name="item" placeholder="Contoh: Baju kurung moden" required></label>
+            <label>Tarikh siap dijangka<input name="dueDate" type="date"></label>
+            <label>Status
+              <select name="status">
+                <option>Baru</option><option>Potong Kain</option><option>Tengah Jahit</option><option>Siap</option>
+              </select>
+            </label>
+            <label>Harga (RM)<input name="price" type="number" min="0" step="0.01" value="0" required></label>
+            <label>Deposit (RM)<input name="deposit" type="number" min="0" step="0.01" value="0" required></label>
+          </div>
+          <button class="button button-primary" type="submit">Tambah tempahan</button>
+        </form>
+        <div class="atelier-record-list" id="order-list" aria-live="polite"></div>
+      </section>
+      <div class="atelier-tools">
+        <form class="atelier-pin-change" id="atelier-pin-change-form">
+          <label>Tukar PIN (4 digit)<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required></label>
+          <button type="submit">Simpan PIN</button>
+        </form>
+        <div class="atelier-backup">
+          <button type="button" id="atelier-export">Eksport sandaran JSON</button>
+          <label class="atelier-import">Import sandaran<input id="atelier-import" type="file" accept="application/json,.json"></label>
+        </div>
+        <p class="atelier-message" id="atelier-message" role="status" aria-live="polite">Data disimpan pada peranti ini. PIN tidak menyulitkan data.</p>
+      </div>
+    </div>
+  </dialog>
   <a class="floating-back-top" href="#utama" aria-label="Kembali ke atas" aria-hidden="true" tabindex="-1">↑</a>
 </body>
 </html>
