@@ -383,7 +383,7 @@
             <label>Punggung (inci)<input name="punggung"></label>
             <label>Labuh Tangan (inci)<input name="labuhTangan"></label>
             <label>Labuh Baju (inci)<input name="labuhBaju"></label>
-            <label>Labuh Kain (inci)<input name="labuhKain"></label>
+            <label class="atelier-wide">Labuh Kain (inci)<input name="labuhKain"></label>
             <label class="atelier-wide">Nota<textarea name="nota" rows="2"></textarea></label>
           </div>
           <button class="button button-primary" type="submit">Simpan ukuran</button>
@@ -413,7 +413,8 @@
       </section>
       <div class="atelier-tools">
         <form class="atelier-pin-change" id="atelier-pin-change-form">
-          <label>Tukar PIN (4 digit)<input name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required></label>
+          <label for="atelier-new-pin">Tukar PIN (4 digit)</label>
+          <input id="atelier-new-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" required>
           <button type="submit">Simpan PIN</button>
         </form>
         <div class="atelier-backup">
