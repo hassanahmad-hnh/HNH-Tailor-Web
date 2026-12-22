@@ -255,6 +255,11 @@ const measurementSearch = document.querySelector("#measurement-search");
 const orderTrackerForm = document.querySelector("#order-tracker-form");
 const orderList = document.querySelector("#order-list");
 const atelierPinChangeForm = document.querySelector("#atelier-pin-change-form");
+const receiptDialog = document.querySelector("#receipt-dialog");
+const receiptPreviewImage = document.querySelector("#receipt-preview-image");
+const receiptMessage = document.querySelector("#receipt-message");
+const receiptShareButton = document.querySelector("#receipt-share");
+const receiptDownloadButton = document.querySelector("#receipt-download");
 const atelierDataKey = "hnhAtelierData";
 const atelierPinKey = "hnhAtelierPin";
 const orderStatuses = ["Baru", "Potong Kain", "Tengah Jahit", "Siap"];
@@ -379,10 +384,12 @@ const renderOrders = () => {
       </div>
       <p><strong>Siap:</strong> ${escapeHTML(getDueDateLabel(order.dueDate))}</p>
       <p><strong>Harga:</strong> ${formatRinggit(order.price)} · <strong>Deposit:</strong> ${formatRinggit(order.deposit)} · <strong>${balanceLabel}</strong></p>
+      ${order.nota ? `<p><strong>Nota:</strong> ${escapeHTML(order.nota)}</p>` : ""}
       <div class="atelier-record-actions">
         <label>Status
           <select data-order-status="${escapeHTML(order.id)}" aria-label="Status tempahan ${escapeHTML(order.item)}">${statusOptions}</select>
         </label>
+        <button class="atelier-receipt-button" type="button" data-order-receipt="${escapeHTML(order.id)}">Resit PNG</button>
         <a class="atelier-record-actions atelier-whatsapp" href="${createOrderWhatsAppUrl(order)}" target="_blank" rel="noopener noreferrer">Hantar Update / Resit WhatsApp</a>
       </div>
     </article>`;
@@ -391,8 +398,7 @@ const renderOrders = () => {
 
 const formatRinggit = (amount) => `RM${Number(amount).toFixed(2)}`;
 
-const createOrderWhatsAppUrl = (order) => {
-  const phone = getPhoneDigits(order.phone);
+const createOrderWhatsAppMessage = (order) => {
   const balance = Number(order.price) - Number(order.deposit);
   const balanceLine = balance < 0
     ? `Lebihan deposit: ${formatRinggit(Math.abs(balance))}`
@@ -410,8 +416,413 @@ const createOrderWhatsAppUrl = (order) => {
     "",
     "Terima kasih kerana memilih HNH Tailor."
   ].join("\n");
-  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  return message;
 };
+
+const createOrderWhatsAppUrl = (order) => (
+  `https://wa.me/${getPhoneDigits(order.phone)}?text=${encodeURIComponent(createOrderWhatsAppMessage(order))}`
+);
+
+const createReceiptWhatsAppUrl = (order) => {
+  const message = [
+    createOrderWhatsAppMessage(order),
+    "",
+    "Resit PNG rasmi telah dimuat turun. Sila lampirkan fail PNG ini pada mesej."
+  ].join("\n");
+  return `https://wa.me/${getPhoneDigits(order.phone)}?text=${encodeURIComponent(message)}`;
+};
+
+const receiptFileNameFor = (name) => {
+  const safeName = String(name || "Pelanggan")
+    .normalize("NFKC")
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/[.]+$/g, "")
+    .slice(0, 80);
+  return `Resit-HNH-${safeName || "Pelanggan"}.png`;
+};
+
+const formatReceiptDate = (dateValue) => {
+  if (!dateValue) return "Belum ditetapkan";
+  const date = new Date(`${dateValue}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return "Belum ditetapkan";
+  return new Intl.DateTimeFormat("ms-MY", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(date);
+};
+
+const wrapReceiptText = (context, text, maxWidth, maxLines) => {
+  const lines = [];
+  String(text || "—").split(/\r?\n/).forEach((paragraph) => {
+    const words = paragraph.trim().split(/\s+/).filter(Boolean);
+    if (!words.length) {
+      lines.push("");
+      return;
+    }
+    let line = "";
+    words.forEach((word) => {
+      if (context.measureText(word).width > maxWidth) {
+        if (line) lines.push(line);
+        line = "";
+        let chunk = "";
+        for (const character of word) {
+          const candidate = chunk + character;
+          if (chunk && context.measureText(candidate).width > maxWidth) {
+            lines.push(chunk);
+            chunk = character;
+          } else {
+            chunk = candidate;
+          }
+        }
+        line = chunk;
+        return;
+      }
+      const candidate = line ? `${line} ${word}` : word;
+      if (context.measureText(candidate).width <= maxWidth) {
+        line = candidate;
+      } else {
+        lines.push(line);
+        line = word;
+      }
+    });
+    if (line) lines.push(line);
+  });
+
+  if (lines.length <= maxLines) return lines;
+  const limitedLines = lines.slice(0, maxLines);
+  let finalLine = limitedLines[maxLines - 1].trimEnd();
+  while (finalLine && context.measureText(`${finalLine}…`).width > maxWidth) {
+    finalLine = finalLine.slice(0, -1);
+  }
+  limitedLines[maxLines - 1] = `${finalLine}…`;
+  return limitedLines;
+};
+
+const drawReceiptRoundedRect = (context, x, y, width, height, radius) => {
+  const corner = Math.min(radius, width / 2, height / 2);
+  context.beginPath();
+  context.moveTo(x + corner, y);
+  context.lineTo(x + width - corner, y);
+  context.quadraticCurveTo(x + width, y, x + width, y + corner);
+  context.lineTo(x + width, y + height - corner);
+  context.quadraticCurveTo(x + width, y + height, x + width - corner, y + height);
+  context.lineTo(x + corner, y + height);
+  context.quadraticCurveTo(x, y + height, x, y + height - corner);
+  context.lineTo(x, y + corner);
+  context.quadraticCurveTo(x, y, x + corner, y);
+  context.closePath();
+};
+
+const drawReceiptWrappedText = (context, text, x, y, maxWidth, lineHeight, maxLines, font, color) => {
+  context.font = font;
+  context.fillStyle = color;
+  wrapReceiptText(context, text, maxWidth, maxLines).forEach((line, index) => {
+    context.fillText(line, x, y + index * lineHeight, maxWidth);
+  });
+};
+
+const loadReceiptLogo = () => new Promise((resolve, reject) => {
+  const logo = new Image();
+  logo.addEventListener("load", () => resolve(logo), { once: true });
+  logo.addEventListener("error", () => reject(new Error("Logo HNH Tailor tidak dapat dimuat.")), { once: true });
+  logo.src = "./logo-light.jpg";
+});
+
+const createReceiptImageFile = async (order) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Pelayar ini tidak menyokong Canvas untuk menjana resit.");
+
+  const logo = await loadReceiptLogo();
+  const cream = "#f6f3ee";
+  const charcoal = "#23221e";
+  const olive = "#5c6848";
+  const muted = "#77766d";
+  const line = "#e3dfd5";
+
+  context.fillStyle = cream;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = olive;
+  context.fillRect(0, 0, canvas.width, 290);
+
+  context.fillStyle = "#fffdfa";
+  context.beginPath();
+  context.arc(146, 127, 74, 0, Math.PI * 2);
+  context.fill();
+  context.save();
+  context.beginPath();
+  context.arc(146, 127, 68, 0, Math.PI * 2);
+  context.clip();
+  context.drawImage(logo, 78, 59, 136, 136);
+  context.restore();
+
+  context.textBaseline = "alphabetic";
+  context.fillStyle = "#ffffff";
+  context.font = "600 58px Georgia, 'Times New Roman', serif";
+  context.fillText("HNH TAILOR", 250, 119);
+  context.font = "600 22px Arial, sans-serif";
+  context.fillText("EVERY SIZE SPECIAL", 254, 158);
+  context.font = "600 28px Arial, sans-serif";
+  context.fillText("RESIT RASMI / INVOIS TEMPAHAN", 72, 235);
+
+  const reference = String(order.id).replace(/[^a-z0-9]/gi, "").slice(-4).toUpperCase().padStart(4, "0");
+  const issueDate = new Intl.DateTimeFormat("ms-MY", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(new Date());
+  const metadata = [
+    ["NO. RESIT", `HNH-${reference}`],
+    ["TARIKH DIKELUARKAN", issueDate],
+    ["TARIKH SIAP", formatReceiptDate(order.dueDate)]
+  ];
+  drawReceiptRoundedRect(context, 64, 310, 952, 146, 18);
+  context.fillStyle = "#fffdfa";
+  context.fill();
+  context.strokeStyle = line;
+  context.lineWidth = 2;
+  context.stroke();
+  metadata.forEach(([label, value], index) => {
+    const x = [96, 408, 720][index];
+    context.fillStyle = muted;
+    context.font = "600 17px Arial, sans-serif";
+    context.fillText(label, x, 351);
+    drawReceiptWrappedText(context, value, x, 397, 265, 29, 2, "26px Georgia, 'Times New Roman', serif", charcoal);
+  });
+
+  drawReceiptRoundedRect(context, 64, 470, 952, 420, 18);
+  context.fillStyle = "#fffdfa";
+  context.fill();
+  context.strokeStyle = line;
+  context.stroke();
+  context.fillStyle = charcoal;
+  context.font = "600 27px Georgia, 'Times New Roman', serif";
+  context.fillText("BUTIRAN PELANGGAN & TEMPAHAN", 96, 520);
+  context.strokeStyle = line;
+  context.beginPath();
+  context.moveTo(96, 545);
+  context.lineTo(984, 545);
+  context.stroke();
+
+  context.fillStyle = muted;
+  context.font = "600 17px Arial, sans-serif";
+  context.fillText("NAMA PELANGGAN", 96, 579);
+  drawReceiptWrappedText(context, order.name, 350, 580, 600, 1, 1, "29px Georgia, 'Times New Roman', serif", charcoal);
+  context.fillStyle = muted;
+  context.font = "600 17px Arial, sans-serif";
+  context.fillText("PAKAIAN / SERVIS", 96, 640);
+  context.font = "28px Georgia, 'Times New Roman', serif";
+  const itemLines = wrapReceiptText(context, order.item, 600, 2);
+  drawReceiptWrappedText(context, order.item, 350, 640, 600, 29, 2, "28px Georgia, 'Times New Roman', serif", charcoal);
+
+  const statusY = 665 + Math.max(0, itemLines.length - 1) * 29;
+  context.fillStyle = muted;
+  context.font = "600 17px Arial, sans-serif";
+  context.fillText("STATUS TEMPAHAN", 96, statusY + 34);
+  context.font = "600 22px Arial, sans-serif";
+  const statusWidth = Math.min(290, Math.max(154, context.measureText(order.status).width + 38));
+  drawReceiptRoundedRect(context, 350, statusY, statusWidth, 50, 25);
+  context.fillStyle = olive;
+  context.fill();
+  context.fillStyle = "#ffffff";
+  context.textBaseline = "middle";
+  context.textAlign = "center";
+  context.fillText(order.status, 350 + statusWidth / 2, statusY + 25, statusWidth - 24);
+  context.textBaseline = "alphabetic";
+  context.textAlign = "left";
+
+  context.fillStyle = muted;
+  context.font = "600 17px Arial, sans-serif";
+  context.fillText("NOTA", 96, statusY + 86);
+  drawReceiptWrappedText(context, order.nota || "Tiada nota tambahan.", 96, statusY + 117, 880, 27, 2, "22px Arial, sans-serif", charcoal);
+
+  drawReceiptRoundedRect(context, 64, 920, 952, 298, 18);
+  context.fillStyle = "#fffdfa";
+  context.fill();
+  context.strokeStyle = line;
+  context.stroke();
+  context.fillStyle = charcoal;
+  context.font = "600 27px Georgia, 'Times New Roman', serif";
+  context.fillText("RINGKASAN BAYARAN", 96, 966);
+  context.strokeStyle = line;
+  context.beginPath();
+  context.moveTo(96, 990);
+  context.lineTo(984, 990);
+  context.stroke();
+
+  const price = Number(order.price);
+  const deposit = Number(order.deposit);
+  const balance = Math.round((price - deposit) * 100) / 100;
+  const remainingBalance = Math.max(0, balance);
+  const receiptMoney = (amount) => `RM ${Number(amount).toFixed(2)}`;
+  const drawFinancialRow = (label, amount, y) => {
+    context.fillStyle = charcoal;
+    context.font = "24px Arial, sans-serif";
+    context.fillText(label, 100, y);
+    context.font = "600 24px Arial, sans-serif";
+    context.textAlign = "right";
+    context.fillText(receiptMoney(amount), 978, y);
+    context.textAlign = "left";
+  };
+  drawFinancialRow("Jumlah Upah:", price, 1034);
+  drawFinancialRow("Deposit:", deposit, 1080);
+
+  const barX = 88;
+  const barY = 1102;
+  const barWidth = 904;
+  const barHeight = 86;
+  const barCenterY = barY + barHeight / 2;
+  drawReceiptRoundedRect(context, barX, barY, barWidth, barHeight, 14);
+  context.fillStyle = olive;
+  context.fill();
+  context.fillStyle = "#ffffff";
+  context.textBaseline = "middle";
+  if (balance <= 0) {
+    context.font = "700 26px Arial, sans-serif";
+    context.textAlign = "center";
+    context.fillText("LUNAS / BAYARAN PENUH", barX + barWidth / 2, barCenterY);
+  } else {
+    context.font = "600 20px Arial, sans-serif";
+    context.textAlign = "left";
+    context.fillText("BAKI PERLU DIBAYAR:", barX + 36, barCenterY);
+    context.font = "700 29px Arial, sans-serif";
+    context.textAlign = "right";
+    context.fillText(receiptMoney(remainingBalance), barX + barWidth - 36, barCenterY);
+  }
+  context.textAlign = "left";
+  context.textBaseline = "alphabetic";
+
+  drawReceiptWrappedText(
+    context,
+    "Terima kasih atas kepercayaan anda. Sila simpan resit ini untuk rujukan pengambilan.",
+    72,
+    1275,
+    936,
+    30,
+    2,
+    "22px Arial, sans-serif",
+    muted
+  );
+  context.fillStyle = olive;
+  context.fillRect(72, 1324, 936, 4);
+
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("Pelayar gagal menghasilkan fail PNG resit.");
+  const fileName = receiptFileNameFor(order.name);
+  const file = new File([blob], fileName, { type: "image/png" });
+  return { blob, file, fileName, order };
+};
+
+let activeReceipt = null;
+let receiptPreviewUrl = "";
+let receiptGeneration = 0;
+
+const setReceiptMessage = (message, isError = false) => {
+  receiptMessage.textContent = message;
+  receiptMessage.dataset.error = String(isError);
+};
+
+const openReceiptPreview = async (order) => {
+  const generation = ++receiptGeneration;
+  if (receiptPreviewUrl) URL.revokeObjectURL(receiptPreviewUrl);
+  receiptPreviewUrl = "";
+  activeReceipt = null;
+  receiptPreviewImage.removeAttribute("src");
+  receiptPreviewImage.hidden = true;
+  receiptShareButton.disabled = true;
+  receiptDownloadButton.disabled = true;
+  setReceiptMessage("Resit sedang dijana...");
+  receiptDialog.showModal();
+
+  try {
+    const receipt = await createReceiptImageFile(order);
+    if (generation !== receiptGeneration || !receiptDialog.open) return;
+    activeReceipt = receipt;
+    receiptPreviewUrl = URL.createObjectURL(receipt.blob);
+    receiptPreviewImage.src = receiptPreviewUrl;
+    receiptPreviewImage.hidden = false;
+    receiptShareButton.disabled = false;
+    receiptDownloadButton.disabled = false;
+    setReceiptMessage("Resit PNG sedia untuk dikongsi atau disimpan.");
+  } catch (error) {
+    if (generation !== receiptGeneration || !receiptDialog.open) return;
+    setReceiptMessage(`Tidak dapat menjana resit PNG: ${error.message}`, true);
+  }
+};
+
+const downloadActiveReceipt = () => {
+  if (!activeReceipt || !receiptPreviewUrl) return;
+  const link = document.createElement("a");
+  link.href = receiptPreviewUrl;
+  link.download = activeReceipt.fileName;
+  link.click();
+};
+
+receiptDialog.addEventListener("close", () => {
+  receiptGeneration += 1;
+  activeReceipt = null;
+  if (receiptPreviewUrl) URL.revokeObjectURL(receiptPreviewUrl);
+  receiptPreviewUrl = "";
+  receiptPreviewImage.removeAttribute("src");
+  receiptPreviewImage.hidden = true;
+});
+
+document.querySelectorAll("[data-receipt-close]").forEach((button) => {
+  button.addEventListener("click", () => receiptDialog.close());
+});
+
+receiptDialog.addEventListener("click", (event) => {
+  if (event.target === receiptDialog) receiptDialog.close();
+});
+
+receiptDownloadButton.addEventListener("click", () => {
+  if (!activeReceipt) return;
+  downloadActiveReceipt();
+  setReceiptMessage(`Resit disimpan sebagai ${activeReceipt.fileName}.`);
+});
+
+receiptShareButton.addEventListener("click", async () => {
+  if (!activeReceipt) return;
+  const shareData = {
+    files: [activeReceipt.file],
+    title: "Resit rasmi HNH Tailor",
+    text: `Resit tempahan ${activeReceipt.order.item} untuk ${activeReceipt.order.name}.`
+  };
+  let canShareFile = false;
+  try {
+    canShareFile = typeof navigator.share === "function"
+      && typeof navigator.canShare === "function"
+      && navigator.canShare(shareData);
+  } catch (error) {
+    setReceiptMessage(`Perkongsian terus tidak tersedia: ${error.message}`, true);
+  }
+
+  if (canShareFile) {
+    try {
+      await navigator.share(shareData);
+      setReceiptMessage("Pilih WhatsApp dalam menu perkongsian untuk menghantar resit PNG.");
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      setReceiptMessage(`Perkongsian terus gagal: ${error.message}. Resit dimuat turun untuk dihantar secara manual.`, true);
+    }
+  }
+
+  downloadActiveReceipt();
+  const whatsappWindow = window.open(createReceiptWhatsAppUrl(activeReceipt.order), "_blank");
+  if (whatsappWindow) {
+    whatsappWindow.opener = null;
+    setReceiptMessage("Resit dimuat turun. Lampirkan fail PNG pada mesej WhatsApp yang dibuka.");
+  } else {
+    setReceiptMessage("Resit dimuat turun. Buka WhatsApp dan lampirkan fail PNG secara manual.", true);
+  }
+});
 
 const setWorkspaceTab = (name) => {
   document.querySelectorAll("[data-workspace-tab]").forEach((tab) => {
@@ -451,11 +862,12 @@ const validateBackup = (backup) => {
         || typeof order.name !== "string" || typeof order.phone !== "string"
         || typeof order.item !== "string" || !hasValidDueDate
         || !orderStatuses.includes(order.status)
+        || (order.nota !== undefined && typeof order.nota !== "string")
         || !Number.isFinite(Number(order.price)) || Number(order.price) < 0
         || !Number.isFinite(Number(order.deposit)) || Number(order.deposit) < 0) {
       throw new Error("Rekod tempahan dalam fail sandaran tidak sah.");
     }
-    return { ...order, price: Number(order.price), deposit: Number(order.deposit) };
+    return { ...order, nota: order.nota || "", price: Number(order.price), deposit: Number(order.deposit) };
   });
   return { customers, orders };
 };
@@ -554,6 +966,7 @@ orderTrackerForm.addEventListener("submit", (event) => {
     item: formData.get("item").toString().trim(),
     dueDate: formData.get("dueDate").toString(),
     status: formData.get("status").toString(),
+    nota: formData.get("nota").toString().trim(),
     price: Number(formData.get("price")),
     deposit: Number(formData.get("deposit"))
   });
@@ -572,7 +985,14 @@ orderList.addEventListener("change", (event) => {
   renderOrders();
 });
 
-orderList.addEventListener("click", (event) => {
+orderList.addEventListener("click", async (event) => {
+  const receiptButton = event.target.closest("[data-order-receipt]");
+  if (receiptButton) {
+    const order = atelierData.orders.find((item) => item.id === receiptButton.dataset.orderReceipt);
+    if (!order) return;
+    await openReceiptPreview(order);
+    return;
+  }
   const button = event.target.closest("[data-delete-order]");
   if (!button) return;
   if (!window.confirm("Padam tempahan ini?")) return;

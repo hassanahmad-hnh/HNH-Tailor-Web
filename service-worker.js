@@ -1,8 +1,8 @@
-const CACHE_NAME = "hnh-tailor-shell-v1";
+const CACHE_NAME = "hnh-tailor-shell-v4";
 const CORE_ASSETS = [
   "./index.html",
-  "./styles.css",
-  "./script.js",
+  "./styles.css?v=3.2",
+  "./script.js?v=3.2",
   "./logo-light.jpg",
   "./logo-dark.jpg",
   "./manifest.json"

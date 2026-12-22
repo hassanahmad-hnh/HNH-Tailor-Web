@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script src="script.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=3.2">
+  <script src="script.js?v=3.2" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -406,6 +406,7 @@
             </label>
             <label>Harga (RM)<input name="price" type="number" min="0" step="0.01" value="0" required></label>
             <label>Deposit (RM)<input name="deposit" type="number" min="0" step="0.01" value="0" required></label>
+            <label class="atelier-wide">Nota tempahan<textarea name="nota" rows="2" maxlength="500" placeholder="Catatan tambahan untuk resit (pilihan)"></textarea></label>
           </div>
           <button class="button button-primary" type="submit">Tambah tempahan</button>
         </form>
@@ -418,12 +419,26 @@
           <button type="submit">Simpan PIN</button>
         </form>
         <div class="atelier-backup">
-          <button type="button" id="atelier-export">Eksport sandaran JSON</button>
+          <button type="button" id="atelier-export">Eksport sandaran</button>
           <label class="atelier-import">Import sandaran<input id="atelier-import" type="file" accept="application/json,.json"></label>
         </div>
         <p class="atelier-message" id="atelier-message" role="status" aria-live="polite">Data disimpan pada peranti ini. PIN tidak menyulitkan data.</p>
       </div>
     </div>
+  </dialog>
+  <dialog class="receipt-dialog" id="receipt-dialog" aria-labelledby="receipt-dialog-title">
+    <div class="receipt-dialog-header">
+      <h2 id="receipt-dialog-title">Resit Digital HNH Tailor</h2>
+      <button class="atelier-close" type="button" data-receipt-close aria-label="Tutup pratonton resit">×</button>
+    </div>
+    <div class="receipt-preview">
+      <img id="receipt-preview-image" alt="Pratonton resit PNG rasmi HNH Tailor" hidden>
+    </div>
+    <div class="receipt-actions">
+      <button class="button button-primary" id="receipt-share" type="button" disabled>Kongsi ke WhatsApp ↗</button>
+      <button class="button button-secondary" id="receipt-download" type="button" disabled>Simpan Gambar (.PNG)</button>
+    </div>
+    <p class="receipt-message" id="receipt-message" role="status" aria-live="polite"></p>
   </dialog>
   <a class="floating-back-top" href="#utama" aria-label="Kembali ke atas" aria-hidden="true" tabindex="-1">↑</a>
 </body>
