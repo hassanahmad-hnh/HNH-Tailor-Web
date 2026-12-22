@@ -221,7 +221,26 @@ h2 { margin-bottom: 0; font-size: var(--fs-section); }
 .atelier-record-actions select { min-height: 36px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: white; font: var(--fs-small) var(--sans); }
 .atelier-record-actions button, .atelier-tools button, .atelier-import { min-height: 34px; padding: 6px 10px; border: 1px solid #d8d4c9; border-radius: 8px; background: #fffdfa; color: var(--olive-dark); font: 600 var(--fs-small) var(--sans); cursor: pointer; }
 .atelier-record-actions .atelier-receipt-button { border-color: var(--olive); background: #f3f1e9; }
-.atelier-record-actions .atelier-whatsapp { border-color: var(--olive); background: var(--olive); color: #fff; text-decoration: none; }
+.atelier-record-actions .atelier-whatsapp {
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 46px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border: 1px solid var(--olive);
+  border-radius: 999px;
+  background: var(--olive);
+  color: #fff;
+  font: 600 var(--fs-small) var(--sans);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background .2s ease, border-color .2s ease;
+}
+.atelier-record-actions .atelier-whatsapp:hover { border-color: var(--olive-dark); background: var(--olive-dark); }
+.atelier-record-actions .atelier-whatsapp:focus-visible { outline: 3px solid rgba(92,104,72,.3); outline-offset: 2px; }
 .atelier-tools { display: grid; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
 .atelier-pin-change, .atelier-backup { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
 .atelier-pin-change label { width: min(220px, 100%); }
@@ -565,6 +584,10 @@ h2 { margin-bottom: 0; font-size: var(--fs-section); }
   .form-footnote { margin-top: 3px; }
 }
 @media (max-width: 640px) {
+  .atelier-record-actions .atelier-whatsapp {
+    flex: 1 1 100%;
+    width: 100%;
+  }
   .atelier-pin-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

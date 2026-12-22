@@ -390,7 +390,7 @@ const renderOrders = () => {
           <select data-order-status="${escapeHTML(order.id)}" aria-label="Status tempahan ${escapeHTML(order.item)}">${statusOptions}</select>
         </label>
         <button class="atelier-receipt-button" type="button" data-order-receipt="${escapeHTML(order.id)}">Resit PNG</button>
-        <a class="atelier-record-actions atelier-whatsapp" href="${createOrderWhatsAppUrl(order)}" target="_blank" rel="noopener noreferrer">Hantar Update / Resit WhatsApp</a>
+        <a class="atelier-whatsapp" href="${createOrderWhatsAppUrl(order)}" target="_blank" rel="noopener noreferrer">Hantar Update / Resit WhatsApp</a>
       </div>
     </article>`;
   }).join("");
