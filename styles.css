@@ -13,12 +13,14 @@
   --fs-section: clamp(1.9rem, 3vw, 2.65rem);
   --fs-card-title: 1.3rem;
   --fs-body: 1rem;
+  --fs-control: 0.875rem;
   --fs-small: 0.8125rem;
   --header-height: 100px;
   --footer-height: 80px;
 }
 
 * { box-sizing: border-box; }
+button, input, select, textarea { font-family: var(--sans); }
 html { scroll-behavior: smooth; scroll-padding-top: 0; scroll-snap-type: y proximity; }
 body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--sans); font-size: var(--fs-body); line-height: 1.65; }
 a { color: inherit; }
@@ -48,7 +50,7 @@ h1 { margin-bottom: 19px; font-size: var(--fs-hero); }
 h1 em, h2 em { color: var(--olive); font-weight: 500; }
 .hero-intro { max-width: 470px; margin-bottom: 26px; color: #68675e; font-size: var(--fs-body); line-height: 1.8; }
 .hero-actions { display: flex; align-items: center; gap: 24px; }
-.button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 20px; padding: 0 19px; border: 1px solid transparent; border-radius: 999px; font: 600 var(--fs-body) var(--sans); text-decoration: none; cursor: pointer; transition: background .2s ease, transform .2s ease; }
+.button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 20px; padding: 0 19px; border: 1px solid transparent; border-radius: 999px; font: 600 var(--fs-control) var(--sans); text-decoration: none; cursor: pointer; transition: background .2s ease, transform .2s ease; }
 .button:hover { transform: translateY(-2px); }
 .button-primary { background: var(--olive); color: white; }
 .button-primary:hover { background: var(--olive-dark); }
@@ -200,7 +202,7 @@ h2 { margin-bottom: 0; font-size: var(--fs-section); }
 .atelier-pin-row input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: 1.1rem var(--sans); letter-spacing: .2em; }
 .atelier-message { min-height: 1.4em; margin: 8px 0 0; color: var(--olive-dark); font-size: var(--fs-small); }
 .atelier-tabs { display: flex; gap: 8px; margin: 8px 0 20px; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
-.atelier-tab { padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font: 600 var(--fs-small) var(--sans); cursor: pointer; }
+.atelier-tab { padding: 8px 13px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font: 600 var(--fs-control) var(--sans); cursor: pointer; }
 .atelier-tab.is-active { border-color: var(--olive); background: var(--olive); color: white; }
 .atelier-panel h3 { margin-bottom: 12px; font: 500 1.35rem var(--serif); }
 .atelier-form { margin-bottom: 20px; padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
@@ -218,8 +220,8 @@ h2 { margin-bottom: 0; font-size: var(--fs-section); }
 .atelier-record p { margin: 3px 0; color: var(--muted); font-size: var(--fs-small); overflow-wrap: anywhere; }
 .atelier-record-measurements { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 10px; margin-top: 9px; font-size: var(--fs-small); }
 .atelier-record-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 11px; }
-.atelier-record-actions select { min-height: 36px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: white; font: var(--fs-small) var(--sans); }
-.atelier-record-actions button, .atelier-tools button, .atelier-import { min-height: 34px; padding: 6px 10px; border: 1px solid #d8d4c9; border-radius: 8px; background: #fffdfa; color: var(--olive-dark); font: 600 var(--fs-small) var(--sans); cursor: pointer; }
+.atelier-record-actions select { min-height: 36px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: white; font: var(--fs-control) var(--sans); }
+.atelier-record-actions button, .atelier-tools button, .atelier-import { min-height: 34px; padding: 6px 10px; border: 1px solid #d8d4c9; border-radius: 8px; background: #fffdfa; color: var(--olive-dark); font: 600 var(--fs-control) var(--sans); cursor: pointer; }
 .atelier-record-actions .atelier-receipt-button { border-color: var(--olive); background: #f3f1e9; }
 .atelier-record-actions .atelier-whatsapp {
   display: inline-flex;
@@ -233,7 +235,7 @@ h2 { margin-bottom: 0; font-size: var(--fs-section); }
   border-radius: 999px;
   background: var(--olive);
   color: #fff;
-  font: 600 var(--fs-small) var(--sans);
+  font: 600 var(--fs-control) var(--sans);
   text-align: center;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -257,7 +259,7 @@ h2 { margin-bottom: 0; font-size: var(--fs-section); }
   box-sizing: border-box;
   min-height: 46px;
 }
-.atelier-dialog .atelier-form button { min-height: 46px; }
+.atelier-dialog .atelier-form button { min-height: 46px; font-size: var(--fs-control); }
 .atelier-dialog .atelier-whatsapp { box-sizing: border-box; min-height: 46px; }
 .atelier-pin-change {
   display: grid;
@@ -466,7 +468,7 @@ h2 { margin-bottom: 0; font-size: var(--fs-section); }
   .studio-estimate { gap: 8px; margin: 3px 0 8px; padding: 9px; }
   .studio-estimate span { font-size: clamp(.65rem, 2.7vw, .76rem); line-height: 1.2; }
   .studio-estimate strong { font-size: clamp(.95rem, 4vw, 1.2rem); }
-  .studio-book-button { min-height: 40px; padding-inline: 10px; font-size: clamp(.75rem, 3vw, .9rem); }
+  .studio-book-button { min-height: 40px; padding-inline: 10px; }
   .carousel-controls { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 8px; }
   .carousel-arrow { display: grid; width: 32px; height: 32px; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--olive-dark); font: 24px/1 var(--sans); cursor: pointer; }
   .carousel-arrow:hover { border-color: var(--olive); background: #f3f1e9; }
@@ -546,7 +548,7 @@ h2 { margin-bottom: 0; font-size: var(--fs-section); }
   .form-field label { font-size: .8rem; }
   .form-field input, .form-field select { min-height: 34px; padding: 5px 8px; font-size: .84rem; }
   .form-field textarea { height: 46px; min-height: 46px; padding: 6px 8px; font-size: .84rem; }
-  .submit-button { min-height: 38px; font-size: .84rem; }
+  .submit-button { min-height: 38px; }
   .form-footnote { font-size: .68rem; }
 }
 @media (max-width: 359px) and (max-height: 600px) {
@@ -580,7 +582,7 @@ h2 { margin-bottom: 0; font-size: var(--fs-section); }
   .form-field { margin-bottom: 1px; }
   .form-field input, .form-field select { min-height: 31px; padding: 4px 6px; font-size: .78rem; }
   .form-field textarea { height: 40px; min-height: 40px; font-size: .78rem; }
-  .submit-button { min-height: 34px; font-size: .76rem; }
+  .submit-button { min-height: 34px; }
   .form-footnote { margin-top: 3px; }
 }
 @media (max-width: 640px) {
