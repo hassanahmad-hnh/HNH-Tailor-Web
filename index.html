@@ -3,9 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f5ef">
+  <meta name="theme-color" content="#23221e">
   <meta name="description" content="HNH Tailor — jahitan kemas, ukuran tepat, mudah hantar dan ambil atau pos.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>HNH Tailor | Jahitan Kemas, Ukuran Tepat</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="logo-light.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
@@ -359,6 +363,10 @@
       <p class="atelier-message" id="atelier-pin-message" role="status" aria-live="polite"></p>
     </form>
     <div class="atelier-workspace" id="atelier-workspace" hidden>
+      <aside class="pwa-install-tip">
+        <strong>Pasang App di Telefon</strong>
+        <span>iPhone: Share → Add to Home Screen. Android: Menu (⋮) → Install App.</span>
+      </aside>
       <div class="atelier-tabs" role="tablist" aria-label="Bahagian ruang tailor">
         <button class="atelier-tab is-active" id="tab-measurements" type="button" role="tab" aria-selected="true" aria-controls="panel-measurements" data-workspace-tab="measurements">Buku Ukuran</button>
         <button class="atelier-tab" id="tab-orders" type="button" role="tab" aria-selected="false" aria-controls="panel-orders" data-workspace-tab="orders">Tempahan &amp; Baki</button>

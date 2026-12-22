@@ -631,3 +631,10 @@ document.querySelector("#atelier-import").addEventListener("change", async (even
     input.value = "";
   }
 });
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch((error) => console.error("HNH Tailor service worker registration failed:", error));
+  }, { once: true });
+}

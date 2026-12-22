@@ -1,0 +1,23 @@
+{
+  "name": "HNH Tailor — Atelier & Tempahan",
+  "short_name": "HNH Tailor",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ee",
+  "theme_color": "#23221e",
+  "icons": [
+    {
+      "src": "./logo-light.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "./logo-light.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
